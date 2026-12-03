@@ -44,7 +44,7 @@ python --version
 Репозиторий приватный: владелец должен добавить вас в **Settings → Collaborators**.
 
 ```powershell
-git clone https://github.com/<владелец>/baqylau-ueba.git
+git clone https://github.com/mapeke/baqylau-ueba.git
 ```
 
 ```powershell
