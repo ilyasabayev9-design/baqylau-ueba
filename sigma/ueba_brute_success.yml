@@ -1,0 +1,94 @@
+title: 'UniPortal Failed Login (brute_success: failures)'
+id: 8d5dcb96-b2d4-5d35-ae72-96c8ae14acc9
+name: ueba_brute_success_failures
+status: experimental
+description: 'Вспомогательное правило для корреляции «Успешный вход после серии неудачных»: отбор событий.'
+author: Baqylau UEBA (дипломный проект)
+date: '2026-11-13'
+logsource:
+    product: uniportal
+    service: audit
+detection:
+    selection:
+        event.action: login_failed
+    condition: selection
+level: informational
+---
+title: UniPortal Failed Login Burst
+id: d86f648e-2ba4-51df-a48a-aeb2a0fbbf6d
+name: ueba_brute_success_burst
+status: experimental
+description: Индикатор UEBA «Успешный вход после серии неудачных». Серия неудачных входов (первая часть цепочки).
+references:
+    - https://attack.mitre.org/techniques/T1110/
+    - https://attack.mitre.org/techniques/T1078/
+author: Baqylau UEBA (дипломный проект)
+date: '2026-11-13'
+tags:
+    - attack.credential-access
+    - attack.initial-access
+    - attack.t1110
+    - attack.t1078
+correlation:
+    type: event_count
+    rules:
+        - ueba_brute_success_failures
+    group-by:
+        - user.name
+    timespan: 10m
+    condition:
+        gte: 5
+falsepositives:
+    - Пользователь забыл пароль
+level: high
+ueba:
+    indicator: brute_success
+    risk_points: 25
+    fidelity: exact
+---
+title: 'UniPortal Successful Login (brute_success: success)'
+id: 1512297e-7129-5303-a3e2-0e02900b2b70
+name: ueba_brute_success_success
+status: experimental
+description: 'Вспомогательное правило для корреляции «Успешный вход после серии неудачных»: отбор событий.'
+author: Baqylau UEBA (дипломный проект)
+date: '2026-11-13'
+logsource:
+    product: uniportal
+    service: audit
+detection:
+    selection:
+        event.action: login_success
+    condition: selection
+level: informational
+---
+title: UniPortal Successful Login After Failed Login Burst
+id: a3a4f719-5af7-582d-a101-6568b545ae6f
+status: experimental
+description: Индикатор UEBA «Успешный вход после серии неудачных». Успешный вход в учётную запись сразу после серии
+    из 5 и более неудачных попыток (в пределах 10m).
+references:
+    - https://attack.mitre.org/techniques/T1110/
+    - https://attack.mitre.org/techniques/T1078/
+author: Baqylau UEBA (дипломный проект)
+date: '2026-11-13'
+tags:
+    - attack.credential-access
+    - attack.initial-access
+    - attack.t1110
+    - attack.t1078
+correlation:
+    type: temporal_ordered
+    rules:
+        - ueba_brute_success_burst
+        - ueba_brute_success_success
+    group-by:
+        - user.name
+    timespan: 10m
+falsepositives:
+    - Пользователь вспомнил пароль после нескольких ошибок
+level: high
+ueba:
+    indicator: brute_success
+    risk_points: 25
+    fidelity: exact

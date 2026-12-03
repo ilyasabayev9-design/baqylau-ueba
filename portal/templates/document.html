@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}{{ doc.title }} — UniPortal{% endblock %}
+{% set grif = {'public': 'открытый', 'internal': 'для служебного пользования', 'confidential': 'конфиденциально'} %}
+{% block content %}
+<header class="page-head row">
+  <div><a class="back" href="/documents">← Документы</a><h1>{{ doc.title }}</h1><p>{{ doc.category }} · {{ doc.size | size }} · <span class="badge s-{{ doc.sensitivity }}">{{ grif[doc.sensitivity] }}</span></p></div>
+  <a class="btn primary" href="/documents/{{ doc.id }}/download">Скачать</a>
+</header>
+<section class="card"><h2>Предпросмотр</h2><pre class="preview">{{ body }}</pre></section>
+{% endblock %}

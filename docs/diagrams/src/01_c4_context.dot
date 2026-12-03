@@ -1,0 +1,29 @@
+// C4, уровень 1 — контекст системы
+digraph context {
+  graph [fontname="Arial", fontsize=11, bgcolor="white", pad=0.2, nodesep=0.35, ranksep=0.75, rankdir=TB];
+  node  [fontname="Arial", fontsize=10, shape=box, style="filled", fillcolor="white", color="#222222", margin="0.12,0.08"];
+  edge  [fontname="Arial", fontsize=9, color="#222222"];
+
+  employee [shape=box, style="rounded,filled", label=<<b>Сотрудник</b><br/>[Пользователь]<br/>преподаватель, деканат,<br/>бухгалтерия, кадры>];
+  admin    [shape=box, style="rounded,filled", label=<<b>Администратор</b><br/>[Пользователь]<br/>учётные записи<br/>портала>];
+  analyst  [shape=box, style="rounded,filled", label=<<b>Аналитик SOC</b><br/>[Пользователь]<br/>алерты, инциденты,<br/>расследования>];
+
+  portal [fillcolor="#e6e6e6", label=<<b>UniPortal</b><br/>[Информационная система]<br/>журнал оценок, студенты,<br/>документы; источник событий>];
+  ueba   [fillcolor="#cfcfcf", penwidth=2, label=<<b>Baqylau UEBA</b><br/>[Разрабатываемая система]<br/>профили поведения, ML,<br/>риск, алерты, инциденты>];
+
+  channels [style="dashed,filled", label=<<b>Каналы уведомлений</b><br/>[Внешняя система]<br/>Telegram, webhook>];
+  siem     [style="dashed,filled", label=<<b>SIEM организации</b><br/>[Внешняя система]<br/>правила Sigma>];
+  cert     [style="dashed,filled", label=<<b>CERT Insider Threat</b><br/>[Набор данных]<br/>оценка качества>];
+
+  employee -> portal [label="работа\nс данными"];
+  admin    -> portal [label="управление\nучётными записями"];
+  portal   -> ueba   [label="события аудита,\nзапрос доступа"];
+  ueba     -> portal [label="блокировка\nучётной записи"];
+  analyst  -> ueba   [label="расследование,\nвердикты"];
+  ueba     -> channels [label="уведомления"];
+  ueba     -> siem   [label="правила"];
+  cert     -> ueba   [label="журналы"];
+
+  { rank=same; employee; admin; analyst; }
+  { rank=same; channels; siem; cert; }
+}

@@ -1,0 +1,28 @@
+digraph context {
+  graph [fontname="Arial", fontsize=11, bgcolor="white", pad=0.2, nodesep=0.35, ranksep=0.75, rankdir=TB];
+  node  [fontname="Arial", fontsize=10, shape=box, style="filled", fillcolor="white", color="#222222", margin="0.12,0.08"];
+  edge  [fontname="Arial", fontsize=9, color="#222222"];
+
+  employee [shape=box, style="rounded,filled", label=<<b>Employee</b><br/>[User]<br/>lecturer, dean's office,<br/>accounting, HR>];
+  admin    [shape=box, style="rounded,filled", label=<<b>Administrator</b><br/>[User]<br/>accounts<br/>of the portal>];
+  analyst  [shape=box, style="rounded,filled", label=<<b>SOC analyst</b><br/>[User]<br/>alerts, incidents,<br/>investigations>];
+
+  portal [fillcolor="#e6e6e6", label=<<b>UniPortal</b><br/>[Information system]<br/>grade book, students,<br/>documents; event source>];
+  ueba   [fillcolor="#cfcfcf", penwidth=2, label=<<b>Baqylau UEBA</b><br/>[System being developed]<br/>behaviour profiles, ML,<br/>risk, alerts, incidents>];
+
+  channels [style="dashed,filled", label=<<b>Notification channels</b><br/>[External system]<br/>Telegram, webhook>];
+  siem     [style="dashed,filled", label=<<b>Organisation SIEM</b><br/>[External system]<br/>Sigma rules>];
+  cert     [style="dashed,filled", label=<<b>CERT Insider Threat</b><br/>[Dataset]<br/>quality evaluation>];
+
+  employee -> portal [label="working\nwith data"];
+  admin    -> portal [label="managing\naccounts"];
+  portal   -> ueba   [label="audit events,\naccess request"];
+  ueba     -> portal [label="locking\naccount"];
+  analyst  -> ueba   [label="investigation,\nverdicts"];
+  ueba     -> channels [label="notifications"];
+  ueba     -> siem   [label="rules"];
+  cert     -> ueba   [label="logs"];
+
+  { rank=same; employee; admin; analyst; }
+  { rank=same; channels; siem; cert; }
+}

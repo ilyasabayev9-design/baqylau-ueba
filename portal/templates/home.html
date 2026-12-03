@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Главная — UniPortal{% endblock %}
+{% block content %}
+<header class="page-head"><h1>Здравствуйте, {{ sess.full_name.split(' ')[1] if ' ' in sess.full_name else sess.full_name }}!</h1><p>{{ sess.department }} · {{ roles.get(sess.role, sess.role) }}</p></header>
+<div class="tiles">
+  {% if sess.role == 'teacher' %}<a class="tile" href="/journal"><b>{{ stats.courses }}</b><span>курса в журнале</span></a>{% endif %}
+  {% if stats.students %}<a class="tile" href="/students"><b>{{ stats.students }}</b><span>студентов доступно</span></a>{% endif %}
+  <a class="tile" href="/documents"><b>{{ stats.documents }}</b><span>документов доступно</span></a>
+</div>
+<div class="cols">
+  <section class="card">
+    <h2>Объявления</h2>
+    <ul class="news">
+      <li><time>10 ноября</time>Открыт ввод оценок рубежного контроля №2. Срок — до 21 ноября.</li>
+      <li><time>6 ноября</time>Напоминание: не передавайте учётные данные третьим лицам и не используйте их на чужих устройствах.</li>
+      <li><time>1 ноября</time>Обновлена «Политика информационной безопасности» — см. раздел «Документы → Регламенты».</li>
+    </ul>
+  </section>
+  <section class="card">
+    <h2>Последние входы в вашу учётную запись</h2>
+    <table class="grid compact">
+      <thead><tr><th>Время</th><th>Адрес</th><th>Устройство</th><th>Результат</th></tr></thead>
+      <tbody>
+      {% for l in logins %}<tr><td>{{ l.ts | dt }}</td><td>{{ l.ip }}</td><td>{{ l.device }}</td><td><span class="badge {{ 'ok' if l.outcome == 'success' else 'bad' }}">{{ 'успешно' if l.outcome == 'success' else 'отказ' }}</span></td></tr>{% endfor %}
+      </tbody>
+    </table>
+    <p class="hint">Если вы видите незнакомое устройство или адрес — сообщите в ИТ-службу.</p>
+  </section>
+</div>
+{% endblock %}

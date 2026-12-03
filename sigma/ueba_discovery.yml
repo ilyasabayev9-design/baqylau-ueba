@@ -1,0 +1,46 @@
+title: 'UniPortal Access Denied (discovery: denied)'
+id: 10769786-b402-5295-a220-3daccbd832a8
+name: ueba_discovery_denied
+status: experimental
+description: 'Вспомогательное правило для корреляции «Серия отказов в доступе (разведка прав)»: отбор событий.'
+author: Baqylau UEBA (дипломный проект)
+date: '2026-11-13'
+logsource:
+    product: uniportal
+    service: audit
+detection:
+    selection:
+        event.action: access_denied
+    condition: selection
+level: informational
+---
+title: UniPortal Repeated Access Denied In One Session
+id: 7ddd4b66-d5a6-5237-9601-55361a6442cd
+status: experimental
+description: 'Индикатор UEBA «Серия отказов в доступе (разведка прав)». 3 и более отказов в доступе за одну сессию:
+    попытки открыть ресурсы вне своих полномочий.'
+references:
+    - https://attack.mitre.org/techniques/T1087/
+    - https://attack.mitre.org/techniques/T1083/
+author: Baqylau UEBA (дипломный проект)
+date: '2026-11-13'
+tags:
+    - attack.discovery
+    - attack.t1087
+    - attack.t1083
+correlation:
+    type: event_count
+    rules:
+        - ueba_discovery_denied
+    group-by:
+        - labels.session_id
+    timespan: 8h
+    condition:
+        gte: 3
+falsepositives:
+    - Сотруднику недавно сменили роль, и старые закладки больше не открываются
+level: medium
+ueba:
+    indicator: discovery
+    risk_points: 15
+    fidelity: exact

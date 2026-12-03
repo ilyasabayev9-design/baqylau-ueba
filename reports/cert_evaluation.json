@@ -1,0 +1,92 @@
+{
+  "generated": "2026-11-13T22:51:21+05:00",
+  "setup": {
+    "population": 1000,
+    "insiders_total": 70,
+    "insiders_evaluated": 70,
+    "normal_users": 200,
+    "events": 520034,
+    "test_events": 445694,
+    "period": [
+      "2010-01-02",
+      "2011-05-17"
+    ],
+    "train_until": "2010-03-03",
+    "train_days": 60,
+    "step_days": 30,
+    "window_days": 60,
+    "retrains": 15,
+    "seconds": 405,
+    "threshold": 0.7,
+    "malicious_events_seen": {
+      "device": 2785,
+      "file": 10,
+      "logon": 178
+    }
+  },
+  "by_scenario": {
+    "1": {
+      "title": "вход в нерабочее время, съёмный носитель, выгрузка на wikileaks",
+      "insiders": 30,
+      "high": 25,
+      "medium_alert": 30,
+      "median_peak": 76.5
+    },
+    "2": {
+      "title": "поиск работы у конкурента и вынос данных на съёмном носителе",
+      "insiders": 30,
+      "high": 1,
+      "medium_alert": 11,
+      "median_peak": 0.0
+    },
+    "3": {
+      "title": "администратор: кейлоггер, вход под учётной записью руководителя, рассылка",
+      "insiders": 10,
+      "high": 0,
+      "medium_alert": 6,
+      "median_peak": 37.3
+    }
+  },
+  "users": {
+    "detected": 26,
+    "evaluated": 70,
+    "recall": 0.371,
+    "false_users": 8,
+    "false_user_share": 0.04,
+    "precision": 0.765,
+    "false_days_per_1000": 1.58,
+    "median_latency_days": 0.0,
+    "medium_alerts_per_user_month": 0.29
+  },
+  "sessions": {
+    "malicious": 385,
+    "flagged_malicious": 89,
+    "recall": 0.231,
+    "normal": 101094,
+    "flagged_normal": 809,
+    "fpr": 0.008,
+    "precision": 0.099
+  },
+  "indicators": {
+    "insider_windows": {
+      "removable_first": 93,
+      "unusual_time": 75,
+      "ml_anomaly": 64,
+      "removable_spike": 10,
+      "mass_download": 7,
+      "slow_exfiltration": 7,
+      "new_device": 6,
+      "daily_volume": 1
+    },
+    "normal_users": {
+      "unusual_time": 566,
+      "ml_anomaly": 364,
+      "new_device": 361,
+      "mass_download": 70,
+      "removable_first": 48,
+      "removable_spike": 4,
+      "automation": 1,
+      "daily_volume": 1
+    }
+  }
+}

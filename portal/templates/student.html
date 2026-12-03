@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}{{ student.full_name }} — UniPortal{% endblock %}
+{% block content %}
+<header class="page-head"><a class="back" href="/students">← Студенты</a><h1>{{ student.full_name }}</h1><p>Группа {{ student.grp }} · <span class="badge warn">персональные данные</span></p></header>
+<div class="cols">
+  <section class="card">
+    <h2>Личная карточка</h2>
+    <dl class="props">
+      <dt>ИИН</dt><dd>{{ student.iin }}</dd>
+      <dt>Дата рождения</dt><dd>{{ student.birth }}</dd>
+      <dt>Телефон</dt><dd>{{ student.phone }}</dd>
+      <dt>E-mail</dt><dd>{{ student.email }}</dd>
+      <dt>Финансирование</dt><dd>{{ student.funding }}</dd>
+      <dt>GPA</dt><dd>{{ '%.2f' | format(student.gpa) }}</dd>
+    </dl>
+    <p class="hint">Все данные сгенерированы случайно и не относятся к реальным людям.</p>
+  </section>
+  <section class="card">
+    <h2>Успеваемость</h2>
+    <table class="grid compact"><thead><tr><th>Дисциплина</th><th class="num">Оценка</th></tr></thead>
+      <tbody>{% for g in grades %}<tr><td>{{ g.title }}</td><td class="num">{{ g.value }}</td></tr>{% endfor %}</tbody>
+    </table>
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,46 @@
+title: 'UniPortal Session Event (automation: events)'
+id: 2326ae84-0601-555b-bb16-b20872bb306e
+name: ueba_automation_events
+status: experimental
+description: 'Вспомогательное правило для корреляции «Признаки автоматизированной активности»: отбор событий.'
+author: Baqylau UEBA (дипломный проект)
+date: '2026-11-13'
+logsource:
+    product: uniportal
+    service: audit
+detection:
+    selection:
+        labels.session_id|exists: true
+    condition: selection
+level: informational
+---
+title: UniPortal Automated Activity In A User Session
+id: 3d5ae71f-288e-56ab-b42d-4883fefce81b
+status: experimental
+description: |-
+    Индикатор UEBA «Признаки автоматизированной активности». 20 и более действий в одной сессии за 2 минуты — быстрее, чем работает человек.
+
+    Правило выражает только статическую часть индикатора. В UEBA порог дополнительно сравнивается с личным профилем пользователя (отклонение не менее 3.5 σ от его обычного поведения), поэтому в SIEM правило будет чаще срабатывать на сотрудниках с большим штатным объёмом работы.
+references:
+    - https://attack.mitre.org/techniques/T1020/
+author: Baqylau UEBA (дипломный проект)
+date: '2026-11-13'
+tags:
+    - attack.exfiltration
+    - attack.t1020
+correlation:
+    type: event_count
+    rules:
+        - ueba_automation_events
+    group-by:
+        - labels.session_id
+    timespan: 2m
+    condition:
+        gte: 20
+falsepositives:
+    - Браузерное расширение или скрипт, согласованный с ИТ-службой
+level: medium
+ueba:
+    indicator: automation
+    risk_points: 15
+    fidelity: static

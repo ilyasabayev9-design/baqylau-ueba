@@ -1,0 +1,96 @@
+title: 'UniPortal Failed Login (spray_success: failures)'
+id: 272cde62-4d7e-5b51-b8bd-bf85f12dd75d
+name: ueba_spray_success_failures
+status: experimental
+description: 'Вспомогательное правило для корреляции «Успешный вход с адреса, участвовавшего в подборе»: отбор событий.'
+author: Baqylau UEBA (дипломный проект)
+date: '2026-11-13'
+logsource:
+    product: uniportal
+    service: audit
+detection:
+    selection:
+        event.action: login_failed
+    condition: selection
+level: informational
+---
+title: UniPortal Password Spraying Attempt
+id: bc47a8a0-c0f0-52c3-901c-d5df06117557
+name: ueba_spray_success_spray
+status: experimental
+description: Индикатор UEBA «Успешный вход с адреса, участвовавшего в подборе». Подбор пароля по многим учётным
+    записям (первая часть цепочки).
+references:
+    - https://attack.mitre.org/techniques/T1110/003/
+    - https://attack.mitre.org/techniques/T1078/
+author: Baqylau UEBA (дипломный проект)
+date: '2026-11-13'
+tags:
+    - attack.credential-access
+    - attack.initial-access
+    - attack.t1110.003
+    - attack.t1078
+correlation:
+    type: value_count
+    rules:
+        - ueba_spray_success_failures
+    group-by:
+        - source.ip
+    timespan: 10m
+    condition:
+        field: user.name
+        gte: 3
+falsepositives:
+    - Общий выходной адрес
+level: critical
+ueba:
+    indicator: spray_success
+    risk_points: 35
+    fidelity: exact
+---
+title: 'UniPortal Successful Login (spray_success: success)'
+id: 09f44a46-373c-5c0e-9d3b-b84f6fdb5128
+name: ueba_spray_success_success
+status: experimental
+description: 'Вспомогательное правило для корреляции «Успешный вход с адреса, участвовавшего в подборе»: отбор событий.'
+author: Baqylau UEBA (дипломный проект)
+date: '2026-11-13'
+logsource:
+    product: uniportal
+    service: audit
+detection:
+    selection:
+        event.action: login_success
+    condition: selection
+level: informational
+---
+title: UniPortal Successful Login From Password Spraying Address
+id: 9d8558b2-a6d9-5c3f-9501-3cafa4f199f8
+status: experimental
+description: Индикатор UEBA «Успешный вход с адреса, участвовавшего в подборе». Успешный вход с адреса, с которого
+    в предыдущие 10m подбирали пароль к нескольким учётным записям.
+references:
+    - https://attack.mitre.org/techniques/T1110/003/
+    - https://attack.mitre.org/techniques/T1078/
+author: Baqylau UEBA (дипломный проект)
+date: '2026-11-13'
+tags:
+    - attack.credential-access
+    - attack.initial-access
+    - attack.t1110.003
+    - attack.t1078
+correlation:
+    type: temporal_ordered
+    rules:
+        - ueba_spray_success_spray
+        - ueba_spray_success_success
+    group-by:
+        - source.ip
+    timespan: 10m
+falsepositives:
+    - Общий выходной адрес, с которого кто-то из сотрудников ошибался в пароле
+level: critical
+ueba:
+    indicator: spray_success
+    risk_points: 35
+    fidelity: exact

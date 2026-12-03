@@ -1,0 +1,23 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "ueba",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["-m", "uvicorn", "ueba.api:app", "--host", "127.0.0.1", "--port", "8100"],
+      "port": 8100
+    },
+    {
+      "name": "ueba-infra",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["run.py", "--infra", "--service", "ueba"],
+      "port": 8100
+    },
+    {
+      "name": "portal",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["-m", "uvicorn", "portal.app:app", "--host", "127.0.0.1", "--port", "8000"],
+      "port": 8000
+    }
+  ]
+}

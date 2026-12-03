@@ -1,0 +1,44 @@
+title: 'UniPortal Failed Login (failed_burst: failures)'
+id: c2eef3bc-dab6-5361-987b-f148016b1166
+name: ueba_failed_burst_failures
+status: experimental
+description: 'Вспомогательное правило для корреляции «Серия неудачных входов»: отбор событий.'
+author: Baqylau UEBA (дипломный проект)
+date: '2026-11-13'
+logsource:
+    product: uniportal
+    service: audit
+detection:
+    selection:
+        event.action: login_failed
+    condition: selection
+level: informational
+---
+title: UniPortal Multiple Failed Logins For One Account
+id: 481df998-0f14-5957-986c-7fa5fd16147e
+status: experimental
+description: Индикатор UEBA «Серия неудачных входов». 5 и более неудачных входов в одну учётную запись за 10m.
+references:
+    - https://attack.mitre.org/techniques/T1110/
+author: Baqylau UEBA (дипломный проект)
+date: '2026-11-13'
+tags:
+    - attack.credential-access
+    - attack.t1110
+correlation:
+    type: event_count
+    rules:
+        - ueba_failed_burst_failures
+    group-by:
+        - user.name
+    timespan: 10m
+    condition:
+        gte: 5
+falsepositives:
+    - Пользователь забыл пароль после его смены
+    - Сохранённый в браузере устаревший пароль
+level: medium
+ueba:
+    indicator: failed_burst
+    risk_points: 15
+    fidelity: exact

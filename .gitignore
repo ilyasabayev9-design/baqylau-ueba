@@ -1,0 +1,15 @@
+.env
+data/
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+*.log
+# Чужая записка-образец оформления и исходное задание — не наши материалы
+MyDiploma.docx
+handover*.txt
+# Временные файлы Word и записи видео
+~$*
+docs/demo/frames/
+docs/demo/frames.txt
+.claude/settings.local.json

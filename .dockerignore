@@ -1,0 +1,13 @@
+.env
+data/
+reports/
+tests/
+.git/
+.claude/
+.pytest_cache/
+**/__pycache__/
+*.pyc
+*.txt
+!requirements.txt
+docker-compose.yml
+Dockerfile

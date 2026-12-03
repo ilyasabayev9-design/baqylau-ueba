@@ -1,0 +1,47 @@
+title: 'UniPortal Mass File Download In One Session (event) (mass_download: events)'
+id: fb009b94-2683-5628-baeb-3247ed85dbe4
+name: ueba_mass_download_events
+status: experimental
+description: 'Вспомогательное правило для корреляции «Массовое скачивание файлов»: отбор событий.'
+author: Baqylau UEBA (дипломный проект)
+date: '2026-11-13'
+logsource:
+    product: uniportal
+    service: audit
+detection:
+    selection:
+        event.action: file_download
+    condition: selection
+level: informational
+---
+title: UniPortal Mass File Download In One Session
+id: 3d08274e-f327-5d29-b470-dcc79ad247e7
+status: experimental
+description: |-
+    Индикатор UEBA «Массовое скачивание файлов». 10 и более скачиваний файлов за одну сессию.
+
+    Правило выражает только статическую часть индикатора. В UEBA порог дополнительно сравнивается с личным профилем пользователя (отклонение не менее 3.5 σ от его обычного поведения), поэтому в SIEM правило будет чаще срабатывать на сотрудниках с большим штатным объёмом работы.
+references:
+    - https://attack.mitre.org/techniques/T1020/
+author: Baqylau UEBA (дипломный проект)
+date: '2026-11-13'
+tags:
+    - attack.exfiltration
+    - attack.t1020
+correlation:
+    rules:
+        - ueba_mass_download_events
+    group-by:
+        - labels.session_id
+    timespan: 8h
+    type: event_count
+    condition:
+        gte: 10
+falsepositives:
+    - Подготовка отчётности
+    - Перенос рабочих материалов на новое рабочее место
+level: high
+ueba:
+    indicator: mass_download
+    risk_points: 30
+    fidelity: static

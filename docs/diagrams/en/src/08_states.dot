@@ -1,0 +1,46 @@
+digraph states {
+  graph [fontname="Arial", fontsize=11, bgcolor="white", pad=0.2, nodesep=0.35, ranksep=0.45, rankdir=LR, compound=true];
+  node  [fontname="Arial", fontsize=10, shape=box, style="rounded,filled", fillcolor="white", color="#222222", margin="0.1,0.06"];
+  edge  [fontname="Arial", fontsize=9, color="#222222"];
+
+  subgraph cluster_alert {
+    label=<<b>Alert</b> (alerts.status)>; style="dashed"; color="#555555"; fontname="Arial"; fontsize=10;
+    a_start [shape=circle, style=filled, fillcolor="#222222", label="", width=0.16];
+    a_new   [label=<<b>new</b><br/>new>];
+    a_ack   [label=<<b>ack</b><br/>in progress>];
+    a_closed [label=<<b>closed</b><br/>closed>];
+    a_fp    [label=<<b>false_positive</b><br/>false>];
+    a_start -> a_new [label="hit"];
+    a_new -> a_new   [label="repeat\n(count+1)"];
+    a_new -> a_ack   [label="take"];
+    a_ack -> a_closed [label="close"];
+    a_new -> a_fp    [label="verdict"];
+    a_ack -> a_fp    [label="verdict"];
+    a_closed -> a_new [label="reopen", style=dashed];
+  }
+
+  subgraph cluster_incident {
+    label=<<b>Incident</b> (incidents.status)>; style="dashed"; color="#555555"; fontname="Arial"; fontsize=10;
+    i_start [shape=circle, style=filled, fillcolor="#222222", label="", width=0.16];
+    i_open  [label=<<b>open</b><br/>open>];
+    i_inv   [label=<<b>investigating</b><br/>investigating>];
+    i_closed [label=<<b>closed</b><br/>closed>];
+    i_start -> i_open [label="risk ≥ 61"];
+    i_open -> i_open  [label="new\nalerts"];
+    i_open -> i_inv   [label="investigation\ncreated"];
+    i_inv -> i_closed [label="verdict"];
+  }
+
+  subgraph cluster_case {
+    label=<<b>Investigation</b> (cases.status)>; style="dashed"; color="#555555"; fontname="Arial"; fontsize=10;
+    c_start [shape=circle, style=filled, fillcolor="#222222", label="", width=0.16];
+    c_open  [label=<<b>open</b><br/>open>];
+    c_prog  [label=<<b>in_progress</b><br/>in progress>];
+    c_closed [label=<<b>closed</b><br/>with verdict>];
+    c_start -> c_open [label="created"];
+    c_open -> c_prog  [label="assigned\nassignee"];
+    c_prog -> c_closed [label="verdict"];
+    c_open -> c_closed [label="verdict"];
+  }
+  a_start -> i_start -> c_start [style=invis];
+}

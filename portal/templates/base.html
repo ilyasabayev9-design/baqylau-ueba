@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}UniPortal{% endblock %}</title>
+<link rel="stylesheet" href="/static/portal.css">
+</head>
+<body>
+{% if sess %}
+<div class="shell">
+  <aside class="side">
+    <a class="brand" href="/home"><span class="logo">U</span><span><b>UniPortal</b><small>Портал сотрудника</small></span></a>
+    <nav>
+      {% for href, label in nav %}<a href="{{ href }}" class="{{ 'on' if path.startswith(href) else '' }}">{{ label }}</a>{% endfor %}
+    </nav>
+    <div class="who">
+      <div class="avatar">{{ sess.full_name[0] }}</div>
+      <div class="who-text"><b>{{ sess.full_name }}</b><small>{{ roles.get(sess.role, sess.role) }}</small></div>
+      <form method="post" action="/logout"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="link">Выйти</button></form>
+    </div>
+  </aside>
+  <main>
+    {% if demo %}
+    <div class="demo-bar"><span class="tag">ДЕМО</span> Имитируемый контекст сессии: устройство <b>{{ sess.ctx.device }}</b> · адрес <b>{{ sess.ctx.ip }}</b> · время события <b>{{ event_clock }}</b></div>
+    {% endif %}
+    {% if sess and sess.restricted %}<div class="error" role="status" style="margin-bottom:14px">
+      Режим ограниченного доступа: система мониторинга зафиксировала нетипичную активность вашей учётной записи.
+      Выгрузка данных, конфиденциальные документы и изменения временно недоступны.</div>{% endif %}
+    {% if message %}<div class="flash">{{ message }}</div>{% endif %}
+    {% block content %}{% endblock %}
+  </main>
+</div>
+{% else %}
+{% block bare %}{% endblock %}
+{% endif %}
+<script src="/static/portal.js"></script>
+</body>
+</html>

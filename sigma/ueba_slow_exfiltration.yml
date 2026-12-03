@@ -1,0 +1,49 @@
+title: 'UniPortal File Download (slow_exfiltration: downloads)'
+id: 8c3186c9-875e-5822-867d-5cf3c8bbe97d
+name: ueba_slow_exfiltration_downloads
+status: experimental
+description: 'Вспомогательное правило для корреляции «Накопительная выгрузка малыми порциями (7 суток)»: отбор событий.'
+author: Baqylau UEBA (дипломный проект)
+date: '2026-11-13'
+logsource:
+    product: uniportal
+    service: audit
+detection:
+    selection:
+        event.action: file_download
+    condition: selection
+level: informational
+---
+title: UniPortal Slow Data Exfiltration In Small Portions
+id: 2b4b12b1-6268-5d3c-ae3d-c38fdeff8b8a
+status: experimental
+description: |-
+    Индикатор UEBA «Накопительная выгрузка малыми порциями (7 суток)». 20 и более скачиваний одним пользователем за 7 суток — абсолютный минимум накопительного индикатора. В UEBA дополнительно учитываются объём в МБ, обращения к конфиденциальным данным и выгруженные записи, а сессии с собственным алертом исключаются.
+
+    Правило выражает только статическую часть индикатора. В UEBA порог дополнительно сравнивается с личным профилем пользователя (отклонение не менее 3 σ от его обычного поведения), поэтому в SIEM правило будет чаще срабатывать на сотрудниках с большим штатным объёмом работы.
+references:
+    - https://attack.mitre.org/techniques/T1030/
+    - https://attack.mitre.org/techniques/T1213/
+author: Baqylau UEBA (дипломный проект)
+date: '2026-11-13'
+tags:
+    - attack.exfiltration
+    - attack.collection
+    - attack.t1030
+    - attack.t1213
+correlation:
+    type: event_count
+    rules:
+        - ueba_slow_exfiltration_downloads
+    group-by:
+        - user.name
+    timespan: 7d
+    condition:
+        gte: 20
+falsepositives:
+    - Сотрудники, для которых такой объём работы с документами штатный (бухгалтерия, кадры)
+level: high
+ueba:
+    indicator: slow_exfiltration
+    risk_points: 30
+    fidelity: static

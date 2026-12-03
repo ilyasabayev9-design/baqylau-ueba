@@ -1,0 +1,45 @@
+// Блок-схема алгоритма обработки события конвейером детекции (pipeline.process_batch)
+digraph flow_event {
+  graph [fontname="Arial", fontsize=11, bgcolor="white", pad=0.2, nodesep=0.4, ranksep=0.28, rankdir=TB, splines=ortho];
+  node  [fontname="Arial", fontsize=10, shape=box, style="filled", fillcolor="white", color="#222222", margin="0.1,0.05", width=2.7, height=0.45];
+  edge  [fontname="Arial", fontsize=9, color="#222222", arrowsize=0.7];
+
+  start [style="rounded,filled", fillcolor="#e6e6e6", width=1.3, label="Начало"];
+  in    [shape=parallelogram, label="Сырое событие из шины"];
+  norm  [label="Нормализация в ECS,\nобогащение геоданными"];
+  valid [shape=diamond, width=2.2, height=0.8, label="Событие\nкорректно?"];
+  rej   [width=1.7, label="Отклонить"];
+  fp    [shape=diamond, width=2.2, height=0.8, label="Отпечаток\nуже есть?"];
+  dup   [width=1.7, label="Пропустить\nдубликат"];
+  save  [label="Сохранить событие;\nвыбрать профиль (личный\nили подразделения)"];
+  feat  [label="Признаки сессии, оценка\nансамбля ML, накопительные\nпоказатели за сутки и 7 суток"];
+  any   [shape=diamond, width=2.2, height=0.8, label="Индикаторы\nсработали?"];
+  alert [label="Создать или обновить алерты,\nпересчитать риск субъекта"];
+  high  [shape=diamond, width=2.2, height=0.8, label="Риск ≥ 61?"];
+  inc   [label="Открыть или дополнить\nинцидент, уведомление"];
+  crit  [shape=diamond, width=2.2, height=0.8, label="Риск ≥ 81?"];
+  case  [width=1.7, label="Открыть\nрасследование"];
+  end   [style="rounded,filled", fillcolor="#e6e6e6", width=1.3, label="Конец"];
+
+  start -> in -> norm -> valid;
+  valid -> fp    [xlabel="да "];
+  valid -> rej   [xlabel="нет"];
+  fp -> save     [xlabel="нет "];
+  fp -> dup      [xlabel="да"];
+  save -> feat -> any;
+  any -> alert   [xlabel="да "];
+  alert -> high;
+  high -> inc    [xlabel="да "];
+  inc -> crit;
+  crit -> case   [xlabel="да"];
+  crit -> end    [xlabel="нет "];
+  case -> end;
+  any -> end     [xlabel="нет"];
+  high -> end    [xlabel="нет"];
+  rej -> end;
+  dup -> end;
+
+  { rank=same; valid; rej; }
+  { rank=same; fp; dup; }
+  { rank=same; crit; case; }
+}

@@ -1,0 +1,49 @@
+title: 'UniPortal Large Data Volume Downloaded In One Session (event) (volume_spike: events)'
+id: 23fa56be-acc1-505e-9716-342ad754ba83
+name: ueba_volume_spike_events
+status: experimental
+description: 'Вспомогательное правило для корреляции «Аномальный объём выгруженных данных»: отбор событий.'
+author: Baqylau UEBA (дипломный проект)
+date: '2026-11-13'
+logsource:
+    product: uniportal
+    service: audit
+detection:
+    selection:
+        event.action:
+            - file_download
+            - students_export
+    condition: selection
+level: informational
+---
+title: UniPortal Large Data Volume Downloaded In One Session
+id: 2f159bb8-8bdf-5d7f-9acc-c34b292024a5
+status: experimental
+description: |-
+    Индикатор UEBA «Аномальный объём выгруженных данных». За одну сессию выгружено 80 МБ и более (скачивание файлов и экспорт реестра).
+
+    Правило выражает только статическую часть индикатора. В UEBA порог дополнительно сравнивается с личным профилем пользователя (отклонение не менее 3.5 σ от его обычного поведения), поэтому в SIEM правило будет чаще срабатывать на сотрудниках с большим штатным объёмом работы.
+references:
+    - https://attack.mitre.org/techniques/T1020/
+author: Baqylau UEBA (дипломный проект)
+date: '2026-11-13'
+tags:
+    - attack.exfiltration
+    - attack.t1020
+correlation:
+    rules:
+        - ueba_volume_spike_events
+    group-by:
+        - labels.session_id
+    timespan: 8h
+    type: value_sum
+    condition:
+        field: http.response.body.bytes
+        gte: 80000000
+falsepositives:
+    - Скачивание архива или видеоматериалов курса
+level: medium
+ueba:
+    indicator: volume_spike
+    risk_points: 20
+    fidelity: static

@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Профиль — UniPortal{% endblock %}
+{% block content %}
+<header class="page-head"><h1>Профиль</h1></header>
+<div class="cols">
+  <section class="card">
+    <h2>Учётная запись</h2>
+    <dl class="props">
+      <dt>ФИО</dt><dd>{{ sess.full_name }}</dd>
+      <dt>Логин</dt><dd><code>{{ sess.username }}</code></dd>
+      <dt>Подразделение</dt><dd>{{ sess.department }}</dd>
+      <dt>Роль</dt><dd>{{ roles.get(sess.role, sess.role) }}</dd>
+    </dl>
+  </section>
+  <section class="card">
+    <h2>История входов</h2>
+    <table class="grid compact">
+      <thead><tr><th>Время</th><th>Адрес</th><th>Устройство</th><th>Результат</th></tr></thead>
+      <tbody>
+      {% for l in logins %}<tr><td>{{ l.ts | dt }}</td><td>{{ l.ip }}</td><td>{{ l.device }}</td><td><span class="badge {{ 'ok' if l.outcome == 'success' else 'bad' }}">{{ 'успешно' if l.outcome == 'success' else 'отказ' }}</span></td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </section>
+</div>
+{% endblock %}

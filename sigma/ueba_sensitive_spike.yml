@@ -1,0 +1,51 @@
+title: 'UniPortal Burst Of Confidential Resource Access (event) (sensitive_spike: events)'
+id: 24b755dd-14af-5ce3-8f8a-a9bcd48831d0
+name: ueba_sensitive_spike_events
+status: experimental
+description: 'Вспомогательное правило для корреляции «Всплеск обращений к конфиденциальным данным»: отбор событий.'
+author: Baqylau UEBA (дипломный проект)
+date: '2026-11-13'
+logsource:
+    product: uniportal
+    service: audit
+detection:
+    selection:
+        labels.sensitivity: confidential
+        event.outcome: success
+    filter_denied:
+        event.action: access_denied
+    condition: selection and not filter_denied
+level: informational
+---
+title: UniPortal Burst Of Confidential Resource Access
+id: dacc8524-6dcd-5c81-b5f7-4ca877eaa065
+status: experimental
+description: |-
+    Индикатор UEBA «Всплеск обращений к конфиденциальным данным». 5 и более успешных обращений к ресурсам с грифом «конфиденциально» за одну сессию.
+
+    Правило выражает только статическую часть индикатора. В UEBA порог дополнительно сравнивается с личным профилем пользователя (отклонение не менее 3.5 σ от его обычного поведения), поэтому в SIEM правило будет чаще срабатывать на сотрудниках с большим штатным объёмом работы.
+references:
+    - https://attack.mitre.org/techniques/T1213/
+    - https://attack.mitre.org/techniques/T1005/
+author: Baqylau UEBA (дипломный проект)
+date: '2026-11-13'
+tags:
+    - attack.collection
+    - attack.t1213
+    - attack.t1005
+correlation:
+    rules:
+        - ueba_sensitive_spike_events
+    group-by:
+        - labels.session_id
+    timespan: 8h
+    type: event_count
+    condition:
+        gte: 5
+falsepositives:
+    - Плановая работа бухгалтерии, кадров или офиса регистратора с конфиденциальными документами
+level: high
+ueba:
+    indicator: sensitive_spike
+    risk_points: 25
+    fidelity: static

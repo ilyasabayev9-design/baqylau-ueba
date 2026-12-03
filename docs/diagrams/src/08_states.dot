@@ -1,0 +1,47 @@
+// UML: диаграммы состояний алерта, инцидента и расследования
+digraph states {
+  graph [fontname="Arial", fontsize=11, bgcolor="white", pad=0.2, nodesep=0.35, ranksep=0.45, rankdir=LR, compound=true];
+  node  [fontname="Arial", fontsize=10, shape=box, style="rounded,filled", fillcolor="white", color="#222222", margin="0.1,0.06"];
+  edge  [fontname="Arial", fontsize=9, color="#222222"];
+
+  subgraph cluster_alert {
+    label=<<b>Алерт</b> (alerts.status)>; style="dashed"; color="#555555"; fontname="Arial"; fontsize=10;
+    a_start [shape=circle, style=filled, fillcolor="#222222", label="", width=0.16];
+    a_new   [label=<<b>new</b><br/>новый>];
+    a_ack   [label=<<b>ack</b><br/>в работе>];
+    a_closed [label=<<b>closed</b><br/>закрыт>];
+    a_fp    [label=<<b>false_positive</b><br/>ложный>];
+    a_start -> a_new [label="срабатывание"];
+    a_new -> a_new   [label="повтор\n(count+1)"];
+    a_new -> a_ack   [label="в работу"];
+    a_ack -> a_closed [label="закрыть"];
+    a_new -> a_fp    [label="вердикт"];
+    a_ack -> a_fp    [label="вердикт"];
+    a_closed -> a_new [label="вернуть", style=dashed];
+  }
+
+  subgraph cluster_incident {
+    label=<<b>Инцидент</b> (incidents.status)>; style="dashed"; color="#555555"; fontname="Arial"; fontsize=10;
+    i_start [shape=circle, style=filled, fillcolor="#222222", label="", width=0.16];
+    i_open  [label=<<b>open</b><br/>открыт>];
+    i_inv   [label=<<b>investigating</b><br/>расследуется>];
+    i_closed [label=<<b>closed</b><br/>закрыт>];
+    i_start -> i_open [label="риск ≥ 61"];
+    i_open -> i_open  [label="новые\nалерты"];
+    i_open -> i_inv   [label="расследование\nсоздано"];
+    i_inv -> i_closed [label="вердикт"];
+  }
+
+  subgraph cluster_case {
+    label=<<b>Расследование</b> (cases.status)>; style="dashed"; color="#555555"; fontname="Arial"; fontsize=10;
+    c_start [shape=circle, style=filled, fillcolor="#222222", label="", width=0.16];
+    c_open  [label=<<b>open</b><br/>открыто>];
+    c_prog  [label=<<b>in_progress</b><br/>в работе>];
+    c_closed [label=<<b>closed</b><br/>с вердиктом>];
+    c_start -> c_open [label="создано"];
+    c_open -> c_prog  [label="назначен\nисполнитель"];
+    c_prog -> c_closed [label="вердикт"];
+    c_open -> c_closed [label="вердикт"];
+  }
+  a_start -> i_start -> c_start [style=invis];
+}

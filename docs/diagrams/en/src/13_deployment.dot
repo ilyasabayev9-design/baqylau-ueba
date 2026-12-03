@@ -1,0 +1,38 @@
+digraph deployment {
+  graph [fontname="Arial", fontsize=11, bgcolor="white", pad=0.3, nodesep=0.5, ranksep=0.8, rankdir=TB, compound=true];
+  node  [fontname="Arial", fontsize=10, shape=box, style="filled", fillcolor="white", color="#222222", margin="0.14,0.09"];
+  edge  [fontname="Arial", fontsize=9, color="#222222"];
+
+  subgraph cluster_host {
+    label=<«device» <b>Testbed computer</b> (Windows, Docker Desktop)>; style="solid"; color="#222222"; fontname="Arial"; fontsize=10;
+
+    subgraph cluster_browser {
+      label=<«execution environment» <b>Browser</b>>; style="dashed"; color="#555555"; fontname="Arial"; fontsize=10;
+      b_portal  [shape=component, label=<<b>Portal pages</b><br/>http://127.0.0.1:8000>];
+      b_console [shape=component, label=<<b>SOC console</b><br/>http://127.0.0.1:8100>];
+    }
+
+    subgraph cluster_docker {
+      label=<«execution environment» <b>Docker</b>, network baqylau_default>; style="dashed"; color="#555555"; fontname="Arial"; fontsize=10;
+      c_portal [shape=box3d, fillcolor="#e6e6e6", label=<«container» <b>portal</b><br/>image baqylau-stand<br/>uvicorn portal.app:app<br/>port 8000>];
+      c_ueba   [shape=box3d, fillcolor="#cfcfcf", label=<«container» <b>ueba</b><br/>image baqylau-stand<br/>uvicorn ueba.api:app<br/>port 8100>];
+      c_seed   [shape=box3d, style="dashed,filled", label=<«container» <b>seed</b><br/>one-off seeding:<br/>keys, history, training>];
+      c_kafka  [shape=box3d, label=<«container» <b>kafka</b><br/>apache/kafka 3.9.1 (KRaft)<br/>ports 19092, 9092>];
+      c_os     [shape=box3d, label=<«container» <b>opensearch</b><br/>opensearch 2.19.1<br/>port 9200>];
+      v_data   [shape=cylinder, label=<«volume» <b>ueba-data</b><br/>ueba.db, portal.db,<br/>model, keys .env>];
+      v_os     [shape=cylinder, label=<«volume» <b>opensearch-data</b><br/>indices ueba-events-*>];
+    }
+  }
+
+  b_portal  -> c_portal [label="HTTP, 127.0.0.1:8000"];
+  b_console -> c_ueba   [label="HTTP, 127.0.0.1:8100"];
+  c_portal  -> c_ueba   [label="HTTP: ingest, access"];
+  c_ueba    -> c_portal [label="HTTP: lock"];
+  c_ueba    -> c_kafka  [label="Kafka protocol,\nkafka:19092"];
+  c_ueba    -> c_os     [label="HTTP REST,\nopensearch:9200"];
+  c_portal  -> v_data   [label="portal.db"];
+  c_ueba    -> v_data   [label="ueba.db, model"];
+  c_seed    -> v_data   [label="creates"];
+  c_seed    -> c_os     [label="builds the index"];
+  c_os      -> v_os;
+}

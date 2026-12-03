@@ -1,0 +1,59 @@
+digraph dfd {
+  graph [fontname="Arial", fontsize=11, bgcolor="white", pad=0.2, nodesep=0.35, ranksep=0.45, rankdir=TB, newrank=true];
+  node  [fontname="Arial", fontsize=10, style="filled", fillcolor="white", color="#222222"];
+  edge  [fontname="Arial", fontsize=9, color="#222222"];
+
+  node [shape=box, margin="0.12,0.07", fillcolor="#e6e6e6"];
+  src     [label=<<b>Event sources</b><br/>portal, Windows,<br/>CERT dataset>];
+  analyst [label=<<b>SOC analyst</b>>];
+  portal  [label=<<b>Portal</b>>];
+  ext     [label=<<b>Channels</b><br/>notifications>];
+
+  node [shape=ellipse, margin="0.06,0.04", fillcolor="white"];
+  p1 [label="1\nIngest\nof events"];
+  p2 [label="2\nNormalisation\nto ECS"];
+  p3 [label="3\nFeature\nextraction"];
+  p4 [label="4\nML scoring,\nindicators"];
+  p5 [label="5\nRisk,\ncorrelation"];
+  p6 [label="6\nTraining"];
+  p7 [label="7\nInvestigation"];
+  p8 [label="8\nIndexing"];
+
+  node [shape=cylinder, margin="0.08,0.05", fillcolor="white"];
+  d1 [label="D1 Topic\nKafka"];
+  d2 [label="D2\nECS events"];
+  d3 [label="D3\nProfiles"];
+  d4 [label="D4\nML models"];
+  d5 [label="D5 Alerts,\nincidents"];
+  d6 [label="D6 Index\nOpenSearch"];
+
+  { rank=same; src; p1; d1; }
+  { rank=same; p8; d2; p2; }
+  { rank=same; d6; p3; d3; }
+  { rank=same; p4; d4; p6; }
+  { rank=same; p5; d5; }
+  { rank=same; portal; ext; p7; analyst; }
+
+  src -> p1 [label="raw\nevents"];
+  p1 -> d1;
+  d1 -> p2 [label="batch"];
+  p2 -> d2 [label="document"];
+  d2 -> p8 [label="new"];
+  p8 -> d6;
+  d2 -> p3 [label="session,\nwindows"];
+  d3 -> p3 [label="profile"];
+  p3 -> p4 [label="vector"];
+  d4 -> p4;
+  p4 -> p5 [label="hits"];
+  p5 -> d5;
+  d2 -> p6 [label="history\n30 days"];
+  d5 -> p6 [label="verdicts", constraint=false];
+  p6 -> d3;
+  p6 -> d4;
+  d5 -> p7 [label="incidents"];
+  d6 -> p7 [label="search", constraint=false];
+  analyst -> p7 [label="verdict", constraint=false];
+  p7 -> portal [label="locking", constraint=false];
+  p5 -> portal [label="access\ndecision"];
+  p5 -> ext [label="notifications"];
+}

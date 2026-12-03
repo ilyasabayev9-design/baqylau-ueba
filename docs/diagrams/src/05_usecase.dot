@@ -1,0 +1,57 @@
+// UML: диаграмма вариантов использования
+digraph usecase {
+  graph [fontname="Arial", fontsize=11, bgcolor="white", pad=0.2, nodesep=0.18, ranksep=0.9, rankdir=LR];
+  node  [fontname="Arial", fontsize=10, style="filled", fillcolor="white", color="#222222"];
+  edge  [fontname="Arial", fontsize=9, color="#222222", arrowhead=none];
+
+  // актёры (классификатор со стереотипом «actor»)
+  node [shape=box, margin="0.14,0.10", fillcolor="#e6e6e6"];
+  employee [label=<«actor»<br/><b>Сотрудник</b>>];
+  admin    [label=<«actor»<br/><b>Администратор<br/>портала</b>>];
+  analyst  [label=<«actor»<br/><b>Аналитик SOC</b>>];
+  portal_sys [label=<«actor»<br/><b>Портал</b><br/>(система-источник)>];
+
+  node [shape=ellipse, margin="0.03,0.02", fillcolor="white", fontsize=10];
+
+  subgraph cluster_portal {
+    label=<<b>UniPortal</b>>; style="solid"; color="#555555"; fontname="Arial"; fontsize=10;
+    uc_login   [label="Войти в портал"];
+    uc_journal [label="Вести журнал оценок"];
+    uc_students [label="Просматривать карточки\nи выгружать реестр студентов"];
+    uc_docs    [label="Просматривать и скачивать\nдокументы"];
+    uc_users   [label="Управлять учётными\nзаписями и ролями"];
+  }
+
+  subgraph cluster_ueba {
+    label=<<b>Baqylau UEBA</b>>; style="solid"; color="#555555"; fontname="Arial"; fontsize=10;
+    uc_ingest  [label="Передать события аудита"];
+    uc_access  [label="Получить решение\nо доступе"];
+    uc_risk    [label="Просматривать риск\nпользователей и сущностей"];
+    uc_alerts  [label="Разбирать алерты"];
+    uc_case    [label="Вести расследование\nинцидента"];
+    uc_verdict [label="Вынести вердикт"];
+    uc_lock    [label="Заблокировать\nучётную запись"];
+    uc_hunt    [label="Искать события\n(threat hunting)"];
+    uc_train   [label="Переобучить профили\nи модели"];
+    uc_sigma   [label="Выгрузить правила Sigma"];
+  }
+
+  employee -> uc_login;
+  employee -> uc_journal;
+  employee -> uc_students;
+  employee -> uc_docs;
+  admin -> uc_login;
+  admin -> uc_users;
+  portal_sys -> uc_ingest;
+  portal_sys -> uc_access;
+  uc_risk -> analyst;
+  uc_alerts -> analyst;
+  uc_case -> analyst;
+  uc_hunt -> analyst;
+  uc_train -> analyst;
+  uc_sigma -> analyst;
+
+  edge [style=dashed, arrowhead=open, fontsize=8];
+  uc_case -> uc_verdict [label="«include»", constraint=false];
+  uc_lock -> uc_case    [label="«extend»", constraint=false];
+}

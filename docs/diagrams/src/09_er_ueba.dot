@@ -1,0 +1,106 @@
+// ER-диаграмма оперативного хранилища UEBA (SQLite). Связи логические: ограничения FOREIGN KEY в схеме не объявлены.
+digraph er_ueba {
+  graph [fontname="Arial", fontsize=11, bgcolor="white", pad=0.2, nodesep=0.2, ranksep=0.45, rankdir=LR, newrank=true];
+  node  [fontname="Arial", fontsize=9, shape=plain];
+  edge  [fontname="Arial", fontsize=9, color="#222222", arrowhead=none];
+
+  events [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3">
+    <tr><td bgcolor="#cfcfcf"><b>events</b> — события</td></tr>
+    <tr><td align="left"><u>id</u> INTEGER  PK</td></tr>
+    <tr><td align="left">ts, ingested REAL</td></tr>
+    <tr><td align="left">source, category, action, outcome</td></tr>
+    <tr><td align="left">user, role, dept, session</td></tr>
+    <tr><td align="left">ip, device, country, city</td></tr>
+    <tr><td align="left">res_type, res_id, res_name, sensitivity</td></tr>
+    <tr><td align="left">bytes, records, target_user</td></tr>
+    <tr><td align="left">doc TEXT — ECS-документ (JSON)</td></tr>
+    <tr><td align="left">fp TEXT  UNIQUE — отпечаток</td></tr></table>>];
+
+  directory [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3">
+    <tr><td bgcolor="#cfcfcf"><b>directory</b> — справочник субъектов</td></tr>
+    <tr><td align="left"><u>user</u> TEXT  PK</td></tr>
+    <tr><td align="left">full_name, dept, role</td></tr>
+    <tr><td align="left">first_seen, last_seen REAL</td></tr></table>>];
+
+  baselines [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3">
+    <tr><td bgcolor="#cfcfcf"><b>baselines</b> — профили поведения</td></tr>
+    <tr><td align="left"><u>user</u> TEXT  PK (или @dept:отдел)</td></tr>
+    <tr><td align="left">updated REAL</td></tr>
+    <tr><td align="left">doc TEXT — профиль (JSON)</td></tr></table>>];
+
+  alerts [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3">
+    <tr><td bgcolor="#cfcfcf"><b>alerts</b> — алерты</td></tr>
+    <tr><td align="left"><u>id</u> INTEGER  PK</td></tr>
+    <tr><td align="left">created, updated, event_ts REAL</td></tr>
+    <tr><td align="left">subject_type, subject_id</td></tr>
+    <tr><td align="left">indicator, title, description</td></tr>
+    <tr><td align="left">severity, points, score</td></tr>
+    <tr><td align="left">status, count</td></tr>
+    <tr><td align="left">session, event_id  FK, incident_id  FK</td></tr>
+    <tr><td align="left">mitre, evidence (JSON)</td></tr></table>>];
+
+  risk_history [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3">
+    <tr><td bgcolor="#cfcfcf"><b>risk_history</b> — история риска</td></tr>
+    <tr><td align="left"><u>id</u> INTEGER  PK</td></tr>
+    <tr><td align="left">subject_type, subject_id</td></tr>
+    <tr><td align="left">ts, score REAL</td></tr></table>>];
+
+  incidents [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3">
+    <tr><td bgcolor="#cfcfcf"><b>incidents</b> — инциденты</td></tr>
+    <tr><td align="left"><u>id</u> INTEGER  PK</td></tr>
+    <tr><td align="left">created, updated REAL</td></tr>
+    <tr><td align="left">subject_type, subject_id</td></tr>
+    <tr><td align="left">title, severity, status</td></tr>
+    <tr><td align="left">risk_peak REAL</td></tr></table>>];
+
+  cases [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3">
+    <tr><td bgcolor="#cfcfcf"><b>cases</b> — расследования</td></tr>
+    <tr><td align="left"><u>id</u> INTEGER  PK</td></tr>
+    <tr><td align="left">incident_id  FK</td></tr>
+    <tr><td align="left">created, updated, closed REAL</td></tr>
+    <tr><td align="left">title, status, verdict, assignee</td></tr></table>>];
+
+  case_notes [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3">
+    <tr><td bgcolor="#cfcfcf"><b>case_notes</b> — заметки</td></tr>
+    <tr><td align="left"><u>id</u> INTEGER  PK</td></tr>
+    <tr><td align="left">case_id  FK</td></tr>
+    <tr><td align="left">ts REAL, author, text</td></tr></table>>];
+
+  notifications [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3">
+    <tr><td bgcolor="#cfcfcf"><b>notifications</b> — уведомления</td></tr>
+    <tr><td align="left"><u>id</u> INTEGER  PK</td></tr>
+    <tr><td align="left">incident_id  FK, created REAL</td></tr>
+    <tr><td align="left">kind, channel, status</td></tr>
+    <tr><td align="left">attempts, sent, error, text</td></tr></table>>];
+
+  analysts [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3">
+    <tr><td bgcolor="#cfcfcf"><b>analysts</b> — аналитики</td></tr>
+    <tr><td align="left"><u>username</u> TEXT  PK</td></tr>
+    <tr><td align="left">full_name, pw_hash</td></tr></table>>];
+
+  soc_sessions [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3">
+    <tr><td bgcolor="#cfcfcf"><b>soc_sessions</b> — сессии консоли</td></tr>
+    <tr><td align="left"><u>token</u> TEXT  PK (хэш)</td></tr>
+    <tr><td align="left">username  FK, expires REAL</td></tr></table>>];
+
+  meta [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3">
+    <tr><td bgcolor="#cfcfcf"><b>meta</b> — служебные значения</td></tr>
+    <tr><td align="left"><u>key</u> TEXT  PK</td></tr>
+    <tr><td align="left">value TEXT</td></tr></table>>];
+
+  { rank=same; events; directory; baselines; risk_history; }
+  { rank=same; alerts; analysts; soc_sessions; meta; }
+  { rank=same; incidents; cases; case_notes; notifications; }
+  events -> alerts -> incidents [style=invis];
+
+  directory -> events        [taillabel="1", headlabel="N", label="user", constraint=false];
+  directory -> baselines     [taillabel="1", headlabel="0..1", label="user", constraint=false];
+  directory -> alerts        [taillabel="1", headlabel="N", label="subject_id\n(для пользователей)"];
+  directory -> risk_history  [taillabel="1", headlabel="N", label="subject_id", constraint=false];
+  events -> alerts           [taillabel="1", headlabel="N", label="event_id"];
+  alerts -> incidents        [taillabel="N", headlabel="0..1", label="incident_id", constraint=false];
+  incidents -> cases         [taillabel="1", headlabel="0..1", label="incident_id"];
+  cases -> case_notes        [taillabel="1", headlabel="N", label="case_id", constraint=false];
+  incidents -> notifications [taillabel="1", headlabel="N", label="incident_id"];
+  analysts -> soc_sessions   [taillabel="1", headlabel="N", label="username", constraint=false];
+}

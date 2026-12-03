@@ -1,0 +1,68 @@
+// ER-диаграмма базы данных портала (SQLite). Связи логические: ограничения FOREIGN KEY в схеме не объявлены.
+digraph er_portal {
+  graph [fontname="Arial", fontsize=11, bgcolor="white", pad=0.2, nodesep=0.5, ranksep=0.6, rankdir=TB, newrank=true];
+  node  [fontname="Arial", fontsize=9, shape=plain];
+  edge  [fontname="Arial", fontsize=9, color="#222222", arrowhead=none];
+
+  users [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3">
+    <tr><td bgcolor="#cfcfcf"><b>users</b> — учётные записи</td></tr>
+    <tr><td align="left"><u>id</u> INTEGER  PK</td></tr>
+    <tr><td align="left">username TEXT  UNIQUE</td></tr>
+    <tr><td align="left">full_name, department, role</td></tr>
+    <tr><td align="left">pw_hash — PBKDF2-SHA256</td></tr>
+    <tr><td align="left">is_active INTEGER</td></tr>
+    <tr><td align="left">device, ip, home_device, home_ip</td></tr></table>>];
+
+  sessions [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3">
+    <tr><td bgcolor="#cfcfcf"><b>sessions</b> — сессии</td></tr>
+    <tr><td align="left"><u>token</u> TEXT  PK (хэш)</td></tr>
+    <tr><td align="left">user_id  FK</td></tr>
+    <tr><td align="left">csrf, created, expires</td></tr>
+    <tr><td align="left">ctx TEXT — контекст входа (JSON)</td></tr></table>>];
+
+  login_log [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3">
+    <tr><td bgcolor="#cfcfcf"><b>login_log</b> — журнал входов</td></tr>
+    <tr><td align="left"><u>id</u> INTEGER  PK</td></tr>
+    <tr><td align="left">username  FK</td></tr>
+    <tr><td align="left">ts, ip, device, outcome</td></tr></table>>];
+
+  courses [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3">
+    <tr><td bgcolor="#cfcfcf"><b>courses</b> — дисциплины</td></tr>
+    <tr><td align="left"><u>id</u> INTEGER  PK</td></tr>
+    <tr><td align="left">title, grp</td></tr>
+    <tr><td align="left">teacher  FK (username)</td></tr></table>>];
+
+  students [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3">
+    <tr><td bgcolor="#cfcfcf"><b>students</b> — студенты</td></tr>
+    <tr><td align="left"><u>id</u> INTEGER  PK</td></tr>
+    <tr><td align="left">full_name, grp</td></tr>
+    <tr><td align="left">iin, birth, phone, email</td></tr>
+    <tr><td align="left">gpa, funding</td></tr></table>>];
+
+  grades [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3">
+    <tr><td bgcolor="#cfcfcf"><b>grades</b> — оценки</td></tr>
+    <tr><td align="left"><u>student_id</u>  PK, FK</td></tr>
+    <tr><td align="left"><u>course_id</u>  PK, FK</td></tr>
+    <tr><td align="left">value INTEGER</td></tr></table>>];
+
+  documents [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3">
+    <tr><td bgcolor="#cfcfcf"><b>documents</b> — документы</td></tr>
+    <tr><td align="left"><u>id</u> INTEGER  PK</td></tr>
+    <tr><td align="left">title, category</td></tr>
+    <tr><td align="left">sensitivity — гриф</td></tr>
+    <tr><td align="left">roles TEXT — допущенные роли (JSON)</td></tr>
+    <tr><td align="left">size INTEGER</td></tr></table>>];
+
+  { rank=same; sessions; users; login_log; }
+  { rank=same; documents; courses; }
+  { rank=same; grades; students; }
+  users -> courses [style=invis];
+  courses -> grades [style=invis];
+
+  users -> sessions  [taillabel="1", headlabel="N", label="user_id", constraint=false];
+  users -> login_log [taillabel="1", headlabel="N", label="username", constraint=false];
+  users -> courses   [taillabel="1", headlabel="N", label="teacher"];
+  courses -> grades  [taillabel="1", headlabel="N", label="course_id"];
+  students -> grades [taillabel="1", headlabel="N", label="student_id", constraint=false];
+  users -> documents [taillabel="N", headlabel="M", label="доступ по роли\n(roles)", style=dashed];
+}

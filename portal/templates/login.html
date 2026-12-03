@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Вход — UniPortal{% endblock %}
+{% block bare %}
+<div class="login-wrap">
+  <form class="login-card" method="post" action="/login" id="login-form">
+    <div class="brand dark"><span class="logo">U</span><span><b>UniPortal</b><small>Портал сотрудника университета</small></span></div>
+    <h1>Вход в систему</h1>
+    {% if blocked %}<div class="error" role="alert">Вход временно невозможен: система мониторинга зафиксировала
+      нетипичную активность этой учётной записи. Обратитесь в службу информационной безопасности.</div>{% endif %}
+    {% if error %}<div class="error" role="alert">Неверный логин или пароль, либо учётная запись заблокирована.</div>{% endif %}
+    <label>Логин<input name="username" id="username" autocomplete="username" required maxlength="64" value="{{ username or '' }}" autofocus></label>
+    <label>Пароль<input name="password" id="password" type="password" autocomplete="current-password" required maxlength="200"></label>
+    {% if demo %}
+    <fieldset class="demo-box">
+      <legend><span class="tag">ДЕМО</span> Имитация контекста входа</legend>
+      <p class="hint">Стенд работает на одном компьютере, поэтому устройство, адрес и время события задаются здесь. В UEBA они попадут как настоящие.</p>
+      <label>Откуда выполняется вход
+        <select name="place">{% for key, label in places.items() %}<option value="{{ key }}" {{ 'selected' if key == place else '' }}>{{ label }}</option>{% endfor %}</select>
+      </label>
+      <label>Время события
+        <select name="when">{% for key, label in kinds.items() %}<option value="{{ key }}" {{ 'selected' if key == when else '' }}>{{ label }}</option>{% endfor %}</select>
+      </label>
+    </fieldset>
+    {% endif %}
+    <button class="btn primary wide">Войти</button>
+  </form>
+  {% if demo %}
+  <section class="accounts">
+    <h2>Демонстрационные учётные записи</h2>
+    <p class="hint">Нажмите на строку — логин и пароль подставятся в форму. Пароль у всех один: <code id="demo-password">{{ demo_password }}</code></p>
+    <div class="table-scroll">
+    <table class="grid compact">
+      <thead><tr><th>Логин</th><th>Сотрудник</th><th>Подразделение</th><th>Роль</th></tr></thead>
+      <tbody>
+      {% for a in accounts %}
+        <tr class="pick" data-username="{{ a.username }}" tabindex="0"><td><code>{{ a.username }}</code></td><td>{{ a.full_name }}</td><td>{{ a.department }}</td><td>{{ roles.get(a.role, a.role) }}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    </div>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

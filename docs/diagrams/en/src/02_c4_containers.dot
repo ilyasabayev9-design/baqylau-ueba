@@ -1,0 +1,45 @@
+digraph containers {
+  graph [fontname="Arial", fontsize=11, bgcolor="white", pad=0.2, nodesep=0.3, ranksep=0.5, rankdir=TB, newrank=true];
+  node  [fontname="Arial", fontsize=10, shape=box, style="filled", fillcolor="white", color="#222222", margin="0.12,0.07"];
+  edge  [fontname="Arial", fontsize=9, color="#222222"];
+
+  employee [style="rounded,filled", label=<<b>Employee</b><br/>[User]>];
+  analyst  [style="rounded,filled", label=<<b>SOC analyst</b><br/>[User]>];
+
+  subgraph cluster_portal {
+    label=<<b>UniPortal</b> [Information system]>; style="dashed"; color="#555555"; fontname="Arial"; fontsize=10;
+    portal_app [fillcolor="#e6e6e6", label=<<b>Portal web application</b><br/>[Python, FastAPI, Jinja2]<br/>pages, role-based access,<br/>audit log, enforcement<br/>of access decisions>];
+    portal_db  [shape=cylinder, label=<<b>Portal DB</b><br/>[SQLite]<br/>accounts, sessions,<br/>students, documents>];
+  }
+
+  subgraph cluster_ueba {
+    label=<<b>Baqylau UEBA</b> [System being developed]>; style="dashed"; color="#555555"; fontname="Arial"; fontsize=10;
+    console [fillcolor="#e6e6e6", label=<<b>SOC console</b><br/>[JavaScript, SVG]<br/>browser application<br/>analyst>];
+    service [fillcolor="#cfcfcf", penwidth=2, label=<<b>UEBA service</b><br/>[Python, FastAPI, scikit-learn]<br/>API, detection pipeline,<br/>indexer, notifications>];
+    kafka   [shape=box3d, label=<<b>Event bus</b><br/>[Apache Kafka]<br/>topic ueba.raw-events>];
+    sqlite  [shape=cylinder, label=<<b>Operational store</b><br/>[SQLite]<br/>events, profiles, alerts,<br/>incidents, investigations>];
+    os      [shape=cylinder, label=<<b>Search index</b><br/>[OpenSearch]<br/>ECS documents>];
+    model   [shape=note, label=<<b>Model file</b><br/>[joblib]>];
+  }
+
+  channels [style="dashed,filled", label=<<b>Notification channels</b><br/>[External system]>];
+
+  { rank=same; employee; analyst; }
+  { rank=same; portal_app; console; }
+  { rank=same; portal_db; service; }
+  { rank=same; kafka; sqlite; }
+  { rank=same; os; model; channels; }
+
+  employee   -> portal_app [label="HTTPS"];
+  analyst    -> console    [label="HTTPS"];
+  console    -> service    [label="REST API"];
+  portal_app -> portal_db  [label="SQL"];
+  portal_app -> service    [label="audit events,\naccess request"];
+  service    -> portal_app [label="account lock", constraint=false];
+  service    -> kafka      [label="publish,\nread"];
+  service    -> sqlite     [label="SQL"];
+  service    -> os         [label="_bulk, _search"];
+  service    -> model;
+  service    -> channels   [label="HTTPS"];
+  kafka -> os [style=invis];
+}

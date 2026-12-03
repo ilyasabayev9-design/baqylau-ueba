@@ -1,0 +1,49 @@
+title: 'UniPortal Bulk Record Export In One Session (event) (bulk_records: events)'
+id: fc008714-f0ea-58ea-949f-ad3abd4644f1
+name: ueba_bulk_records_events
+status: experimental
+description: 'Вспомогательное правило для корреляции «Массовая выгрузка записей»: отбор событий.'
+author: Baqylau UEBA (дипломный проект)
+date: '2026-11-13'
+logsource:
+    product: uniportal
+    service: audit
+detection:
+    selection:
+        portal.resource.records|gte: 1
+    filter_denied:
+        event.action: access_denied
+    condition: selection and not filter_denied
+level: informational
+---
+title: UniPortal Bulk Record Export In One Session
+id: 217aefd0-7e95-5afd-ad59-ecb05ae090de
+status: experimental
+description: |-
+    Индикатор UEBA «Массовая выгрузка записей». За одну сессию просмотрено или выгружено 100 и более записей (карточки студентов, экспорт реестра).
+
+    Правило выражает только статическую часть индикатора. В UEBA порог дополнительно сравнивается с личным профилем пользователя (отклонение не менее 3.5 σ от его обычного поведения), поэтому в SIEM правило будет чаще срабатывать на сотрудниках с большим штатным объёмом работы.
+references:
+    - https://attack.mitre.org/techniques/T1213/
+author: Baqylau UEBA (дипломный проект)
+date: '2026-11-13'
+tags:
+    - attack.collection
+    - attack.t1213
+correlation:
+    rules:
+        - ueba_bulk_records_events
+    group-by:
+        - labels.session_id
+    timespan: 8h
+    type: value_sum
+    condition:
+        field: portal.resource.records
+        gte: 100
+falsepositives:
+    - Формирование ведомостей и отчётов деканатом или офисом регистратора
+level: medium
+ueba:
+    indicator: bulk_records
+    risk_points: 20
+    fidelity: static

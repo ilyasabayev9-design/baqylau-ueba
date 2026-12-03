@@ -1,0 +1,44 @@
+digraph flow_event {
+  graph [fontname="Arial", fontsize=11, bgcolor="white", pad=0.2, nodesep=0.4, ranksep=0.28, rankdir=TB, splines=ortho];
+  node  [fontname="Arial", fontsize=10, shape=box, style="filled", fillcolor="white", color="#222222", margin="0.1,0.05", width=2.7, height=0.45];
+  edge  [fontname="Arial", fontsize=9, color="#222222", arrowsize=0.7];
+
+  start [style="rounded,filled", fillcolor="#e6e6e6", width=1.3, label="Start"];
+  in    [shape=parallelogram, label="Raw event from the bus"];
+  norm  [label="Normalisation to ECS,\ngeo enrichment"];
+  valid [shape=diamond, width=2.2, height=0.8, label="Event\nvalid?"];
+  rej   [width=1.7, label="Reject"];
+  fp    [shape=diamond, width=2.2, height=0.8, label="Fingerprint\nalready stored?"];
+  dup   [width=1.7, label="Skip\nduplicate"];
+  save  [label="Store the event;\nselect profile (personal\nor departmental)"];
+  feat  [label="Session features, score\nof the ML ensemble, cumulative\nday and 7-day totals"];
+  any   [shape=diamond, width=2.2, height=0.8, label="Indicators\nfired?"];
+  alert [label="Create or update alerts,\nrecompute subject risk"];
+  high  [shape=diamond, width=2.2, height=0.8, label="Risk ≥ 61?"];
+  inc   [label="Open or extend\nincident, notification"];
+  crit  [shape=diamond, width=2.2, height=0.8, label="Risk ≥ 81?"];
+  case  [width=1.7, label="Open\ninvestigation"];
+  end   [style="rounded,filled", fillcolor="#e6e6e6", width=1.3, label="End"];
+
+  start -> in -> norm -> valid;
+  valid -> fp    [xlabel="yes "];
+  valid -> rej   [xlabel="no"];
+  fp -> save     [xlabel="no "];
+  fp -> dup      [xlabel="yes"];
+  save -> feat -> any;
+  any -> alert   [xlabel="yes "];
+  alert -> high;
+  high -> inc    [xlabel="yes "];
+  inc -> crit;
+  crit -> case   [xlabel="yes"];
+  crit -> end    [xlabel="no "];
+  case -> end;
+  any -> end     [xlabel="no"];
+  high -> end    [xlabel="no"];
+  rej -> end;
+  dup -> end;
+
+  { rank=same; valid; rej; }
+  { rank=same; fp; dup; }
+  { rank=same; crit; case; }
+}

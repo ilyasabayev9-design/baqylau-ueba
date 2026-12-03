@@ -1,0 +1,27 @@
+title: UniPortal Administrator Role Granted
+id: 5437b8b9-24d2-5b4d-b1ab-fc8a2907de94
+status: experimental
+description: Индикатор UEBA «Выдача прав администратора». Учётной записи выдана роль администратора портала. В UEBA
+    вес выше, если пользователь выдал права сам себе.
+references:
+    - https://attack.mitre.org/techniques/T1098/
+author: Baqylau UEBA (дипломный проект)
+date: '2026-11-13'
+tags:
+    - attack.persistence
+    - attack.t1098
+logsource:
+    product: uniportal
+    service: audit
+detection:
+    selection:
+        event.action: role_change
+        portal.details.new_role: admin
+    condition: selection
+falsepositives:
+    - Плановое назначение нового администратора по заявке
+level: medium
+ueba:
+    indicator: admin_grant
+    risk_points: 20
+    fidelity: exact

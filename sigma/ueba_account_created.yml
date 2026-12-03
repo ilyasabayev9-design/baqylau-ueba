@@ -1,0 +1,27 @@
+title: UniPortal User Account Created
+id: 9b1f9b73-d348-55e3-8509-845900838087
+status: experimental
+description: Индикатор UEBA «Создание учётной записи в нетипичном контексте». Создана учётная запись портала. UEBA
+    поднимает алерт, только если создание произошло в нетипичном контексте (время, устройство, частота привилегированных
+    действий); правило Sigma фиксирует сам факт создания.
+references:
+    - https://attack.mitre.org/techniques/T1136/
+author: Baqylau UEBA (дипломный проект)
+date: '2026-11-13'
+tags:
+    - attack.persistence
+    - attack.t1136
+logsource:
+    product: uniportal
+    service: audit
+detection:
+    selection:
+        event.action: user_create
+    condition: selection
+falsepositives:
+    - Приём новых сотрудников на работу
+level: medium
+ueba:
+    indicator: account_created
+    risk_points: 15
+    fidelity: static

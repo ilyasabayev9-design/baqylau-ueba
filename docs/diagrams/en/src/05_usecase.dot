@@ -1,0 +1,55 @@
+digraph usecase {
+  graph [fontname="Arial", fontsize=11, bgcolor="white", pad=0.2, nodesep=0.18, ranksep=0.9, rankdir=LR];
+  node  [fontname="Arial", fontsize=10, style="filled", fillcolor="white", color="#222222"];
+  edge  [fontname="Arial", fontsize=9, color="#222222", arrowhead=none];
+
+  node [shape=box, margin="0.14,0.10", fillcolor="#e6e6e6"];
+  employee [label=<«actor»<br/><b>Employee</b>>];
+  admin    [label=<«actor»<br/><b>Administrator<br/>of the portal</b>>];
+  analyst  [label=<«actor»<br/><b>SOC analyst</b>>];
+  portal_sys [label=<«actor»<br/><b>Portal</b><br/>(source system)>];
+
+  node [shape=ellipse, margin="0.03,0.02", fillcolor="white", fontsize=10];
+
+  subgraph cluster_portal {
+    label=<<b>UniPortal</b>>; style="solid"; color="#555555"; fontname="Arial"; fontsize=10;
+    uc_login   [label="Sign in to the portal"];
+    uc_journal [label="Keep the grade book"];
+    uc_students [label="View student records\nand export the student register"];
+    uc_docs    [label="View and download\ndocuments"];
+    uc_users   [label="Manage accounts\nand roles"];
+  }
+
+  subgraph cluster_ueba {
+    label=<<b>Baqylau UEBA</b>>; style="solid"; color="#555555"; fontname="Arial"; fontsize=10;
+    uc_ingest  [label="Send audit events"];
+    uc_access  [label="Get a decision\ndecision"];
+    uc_risk    [label="View the risk\nof users and entities"];
+    uc_alerts  [label="Triage alerts"];
+    uc_case    [label="Conduct an investigation\nof an incident"];
+    uc_verdict [label="Give a verdict"];
+    uc_lock    [label="Lock\nthe account"];
+    uc_hunt    [label="Search events\n(threat hunting)"];
+    uc_train   [label="Retrain profiles\nand models"];
+    uc_sigma   [label="Export Sigma rules"];
+  }
+
+  employee -> uc_login;
+  employee -> uc_journal;
+  employee -> uc_students;
+  employee -> uc_docs;
+  admin -> uc_login;
+  admin -> uc_users;
+  portal_sys -> uc_ingest;
+  portal_sys -> uc_access;
+  uc_risk -> analyst;
+  uc_alerts -> analyst;
+  uc_case -> analyst;
+  uc_hunt -> analyst;
+  uc_train -> analyst;
+  uc_sigma -> analyst;
+
+  edge [style=dashed, arrowhead=open, fontsize=8];
+  uc_case -> uc_verdict [label="«include»", constraint=false];
+  uc_lock -> uc_case    [label="«extend»", constraint=false];
+}

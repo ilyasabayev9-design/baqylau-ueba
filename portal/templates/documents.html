@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Документы — UniPortal{% endblock %}
+{% set grif = {'public': 'открытый', 'internal': 'для служебного пользования', 'confidential': 'конфиденциально'} %}
+{% block content %}
+<header class="page-head row">
+  <div><h1>Документы</h1><p>Хранилище документов университета. Доступ определяется ролью.</p></div>
+  <form method="post" action="/documents/download-all"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn ghost">Скачать всё доступное (ZIP)</button></form>
+</header>
+{% for category, docs in categories.items() %}
+<section class="card">
+  <h2>{{ category }}</h2>
+  <div class="table-scroll">
+  <table class="grid">
+    <thead><tr><th>Документ</th><th>Гриф</th><th class="num">Размер</th><th></th></tr></thead>
+    <tbody>
+    {% for d in docs %}
+      <tr class="{{ '' if d.allowed else 'muted' }}">
+        <td><a href="/documents/{{ d.id }}">{{ d.title }}</a>{% if not d.allowed %} <span class="lock">нет доступа</span>{% endif %}</td>
+        <td><span class="badge s-{{ d.sensitivity }}">{{ grif[d.sensitivity] }}</span></td>
+        <td class="num">{{ d.size | size }}</td>
+        <td class="num">{% if d.allowed %}<a class="btn small" href="/documents/{{ d.id }}/download">Скачать</a>{% endif %}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</section>
+{% endfor %}
+{% endblock %}

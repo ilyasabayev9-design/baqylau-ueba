@@ -1,0 +1,60 @@
+// Диаграмма потоков данных (DFD): обработка событий безопасности
+digraph dfd {
+  graph [fontname="Arial", fontsize=11, bgcolor="white", pad=0.2, nodesep=0.35, ranksep=0.45, rankdir=TB, newrank=true];
+  node  [fontname="Arial", fontsize=10, style="filled", fillcolor="white", color="#222222"];
+  edge  [fontname="Arial", fontsize=9, color="#222222"];
+
+  node [shape=box, margin="0.12,0.07", fillcolor="#e6e6e6"];
+  src     [label=<<b>Источники событий</b><br/>портал, Windows,<br/>датасет CERT>];
+  analyst [label=<<b>Аналитик SOC</b>>];
+  portal  [label=<<b>Портал</b>>];
+  ext     [label=<<b>Каналы</b><br/>уведомлений>];
+
+  node [shape=ellipse, margin="0.06,0.04", fillcolor="white"];
+  p1 [label="1\nПриём\nсобытий"];
+  p2 [label="2\nНормализация\nв ECS"];
+  p3 [label="3\nИзвлечение\nпризнаков"];
+  p4 [label="4\nОценка ML,\nиндикаторы"];
+  p5 [label="5\nРиск,\nкорреляция"];
+  p6 [label="6\nОбучение"];
+  p7 [label="7\nРасследование"];
+  p8 [label="8\nИндексация"];
+
+  node [shape=cylinder, margin="0.08,0.05", fillcolor="white"];
+  d1 [label="D1 Топик\nKafka"];
+  d2 [label="D2\nСобытия ECS"];
+  d3 [label="D3\nПрофили"];
+  d4 [label="D4\nМодели ML"];
+  d5 [label="D5 Алерты,\nинциденты"];
+  d6 [label="D6 Индекс\nOpenSearch"];
+
+  { rank=same; src; p1; d1; }
+  { rank=same; p8; d2; p2; }
+  { rank=same; d6; p3; d3; }
+  { rank=same; p4; d4; p6; }
+  { rank=same; p5; d5; }
+  { rank=same; portal; ext; p7; analyst; }
+
+  src -> p1 [label="сырые\nсобытия"];
+  p1 -> d1;
+  d1 -> p2 [label="пачка"];
+  p2 -> d2 [label="документ"];
+  d2 -> p8 [label="новые"];
+  p8 -> d6;
+  d2 -> p3 [label="сессия,\nокна"];
+  d3 -> p3 [label="профиль"];
+  p3 -> p4 [label="вектор"];
+  d4 -> p4;
+  p4 -> p5 [label="срабатывания"];
+  p5 -> d5;
+  d2 -> p6 [label="история\n30 суток"];
+  d5 -> p6 [label="вердикты", constraint=false];
+  p6 -> d3;
+  p6 -> d4;
+  d5 -> p7 [label="инциденты"];
+  d6 -> p7 [label="поиск", constraint=false];
+  analyst -> p7 [label="вердикт", constraint=false];
+  p7 -> portal [label="блокировка", constraint=false];
+  p5 -> portal [label="решение\nо доступе"];
+  p5 -> ext [label="уведомления"];
+}

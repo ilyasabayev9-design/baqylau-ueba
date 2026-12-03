@@ -1,0 +1,40 @@
+digraph flow_access {
+  graph [fontname="Arial", fontsize=11, bgcolor="white", pad=0.2, nodesep=0.4, ranksep=0.28, rankdir=TB, splines=ortho];
+  node  [fontname="Arial", fontsize=10, shape=box, style="filled", fillcolor="white", color="#222222", margin="0.1,0.05", width=2.7, height=0.45];
+  edge  [fontname="Arial", fontsize=9, color="#222222", arrowsize=0.7];
+
+  start [style="rounded,filled", fillcolor="#e6e6e6", width=1.3, label="Start"];
+  req   [shape=parallelogram, label="User request"];
+  sess  [shape=diamond, width=2.2, height=0.8, label="Session\nvalid?"];
+  login [width=1.8, label="Sign-in page"];
+  ask   [label="UEBA decision (2 s cache):\nR ≥ 81 — deny, R ≥ 61 —\nrestrict, otherwise allow;\nUEBA unavailable — allow"];
+  deny  [shape=diamond, width=2.2, height=0.8, label="Mode\ndeny?"];
+  kill  [width=1.8, label="Terminate\nall sessions"];
+  role  [shape=diamond, width=2.2, height=0.8, label="Role permits\nthe action?"];
+  denied [width=1.8, label="Deny 403\n(access_denied)"];
+  restr [shape=diamond, width=2.4, height=0.9, label="restrict and action\non data?"];
+  block [width=1.8, label="Deny 403\n(access_restricted)"];
+  act   [label="Perform the action,\nwrite an audit event"];
+  end   [style="rounded,filled", fillcolor="#e6e6e6", width=1.3, label="End"];
+
+  start -> req -> sess;
+  sess -> ask    [xlabel="yes "];
+  sess -> login  [xlabel="no"];
+  ask -> deny;
+  deny -> kill   [xlabel="yes"];
+  deny -> role   [xlabel="no "];
+  role -> restr  [xlabel="yes "];
+  role -> denied [xlabel="no"];
+  restr -> block [xlabel="yes"];
+  restr -> act   [xlabel="no "];
+  kill -> login;
+  act -> end;
+  login -> end;
+  block -> end;
+  denied -> end;
+
+  { rank=same; sess; login; }
+  { rank=same; deny; kill; }
+  { rank=same; role; denied; }
+  { rank=same; restr; block; }
+}

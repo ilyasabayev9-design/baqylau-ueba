@@ -1,0 +1,66 @@
+digraph components {
+  graph [fontname="Arial", fontsize=11, bgcolor="white", pad=0.2, nodesep=0.3, ranksep=0.5, rankdir=TB, newrank=true];
+  node  [fontname="Arial", fontsize=10, shape=box, style="filled", fillcolor="white", color="#222222", margin="0.1,0.06"];
+  edge  [fontname="Arial", fontsize=9, color="#222222"];
+
+  portal  [style="dashed,filled", label=<<b>Portal</b><br/>[Container]>];
+  console [style="dashed,filled", label=<<b>SOC console</b><br/>[Container]>];
+  kafka   [shape=box3d, style="dashed,filled", label=<<b>Apache Kafka</b><br/>[Container]>];
+  sqlite  [shape=cylinder, style="dashed,filled", label=<<b>SQLite</b><br/>[Container]>];
+  os      [shape=cylinder, style="dashed,filled", label=<<b>OpenSearch</b><br/>[Container]>];
+  channels [style="dashed,filled", label=<<b>Channels</b><br/>[External system]>];
+
+  subgraph cluster_service {
+    label=<<b>UEBA service</b> [Python, FastAPI]>; style="dashed"; color="#555555"; fontname="Arial"; fontsize=10;
+    api_ingest [label=<<b>Ingest API</b><br/>[api.py]<br/>source key,<br/>access decision>];
+    api_soc    [label=<<b>Console API</b><br/>[api.py]<br/>alerts, incidents,<br/>investigations>];
+    bus        [label=<<b>Bus adapter</b><br/>[bus.py]<br/>producer and<br/>consumer>];
+    pipeline   [fillcolor="#cfcfcf", penwidth=2, label=<<b>Pipeline</b><br/>[pipeline.py]<br/>batch processing,<br/>training>];
+    sigma      [label=<<b>Sigma export</b><br/>[sigma.py]>];
+    normalizer [fillcolor="#e6e6e6", label=<<b>Normaliser</b><br/>[normalizer.py]<br/>mapping to ECS>];
+    features   [fillcolor="#e6e6e6", label=<<b>Features</b><br/>[features.py]<br/>19 features, windows>];
+    ml         [fillcolor="#e6e6e6", label=<<b>ML ensemble</b><br/>[ml.py]<br/>IF, LOF, OCSVM>];
+    detectors  [fillcolor="#e6e6e6", label=<<b>Indicators</b><br/>[detectors.py]<br/>24 indicators>];
+    baseline   [fillcolor="#e6e6e6", label=<<b>Profiles</b><br/>[baseline.py]<br/>personal and departmental>];
+    alerts     [fillcolor="#e6e6e6", label=<<b>Alerts, incidents</b><br/>[alerts.py]<br/>correlation, verdicts>];
+    risk       [fillcolor="#e6e6e6", label=<<b>Risk scoring</b><br/>[risk.py]<br/>risk 0–100, access>];
+    store      [label=<<b>Store</b><br/>[store.py, db.py]<br/>deduplicated writes>];
+    indexer    [label=<<b>Indexer</b><br/>[indexer.py]<br/>outbox, search>];
+    notify     [label=<<b>Notifications</b><br/>[notify.py]<br/>queue, delivery>];
+
+    { rank=same; api_ingest; api_soc; }
+    { rank=same; bus; pipeline; sigma; }
+    { rank=same; normalizer; features; ml; }
+    { rank=same; detectors; baseline; }
+    { rank=same; alerts; risk; }
+    { rank=same; store; indexer; notify; }
+  }
+
+  { rank=same; portal; console; }
+  { rank=same; sqlite; os; channels; }
+
+  portal  -> api_ingest [label="events,\naccess request"];
+  console -> api_soc    [label="REST"];
+  api_ingest -> bus     [label="publish"];
+  bus -> kafka          [dir=both, constraint=false];
+  bus -> pipeline       [label="batch", constraint=false];
+  api_soc -> sigma;
+  pipeline -> normalizer;
+  pipeline -> features;
+  pipeline -> ml;
+  features -> baseline  [label="profile"];
+  pipeline -> detectors [style=invis];
+  detectors -> alerts   [label="hits"];
+  alerts -> risk        [label="points", constraint=false];
+  api_ingest -> risk    [label="risk", constraint=false];
+  api_soc -> alerts;
+  normalizer -> store   [label="ECS"];
+  api_soc -> indexer    [label="search"];
+  alerts -> notify;
+  store -> sqlite;
+  baseline -> sqlite;
+  indexer -> os;
+  indexer -> sqlite     [label="new\nevents"];
+  notify -> channels;
+  risk -> store [style=invis];
+}
