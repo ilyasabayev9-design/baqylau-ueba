@@ -31,7 +31,8 @@ BLOCKS = [
       "an insider is detected if their risk reached the high level during the labelled period."),
 
     H2("3.3 Automated tests", key="s3e_3"),
-    P("The suite consists of 77 automated Pytest tests, and all of them pass. The tests do not require Docker: "
+    P("The suite consists of 77 automated Pytest tests, and all of them pass "
+      "(the pySigma validation test is skipped if the optional pysigma package is not installed). The tests do not require Docker: "
       "the Kafka and OpenSearch clients are replaced by stubs and databases are created in a temporary "
       "directory. The composition of the suite is given in Table {T:t3_2}."),
     TABLE("t3_2", "Composition of the automated tests",
